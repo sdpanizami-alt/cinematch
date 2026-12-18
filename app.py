@@ -4,6 +4,7 @@ import pandas as pd
 import numpy as np
 import joblib
 import plotly.express as px
+import requests
 
 # ==========================================
 # 1. PAGE CONFIGURATION
@@ -132,7 +133,32 @@ catalogue = movies.merge(
     on="movieId",
     how="left"
 )
+# Load TMDB IDs from MovieLens links.csv
+try:
+    links = pd.read_csv("data/links.csv")
 
+    links = links[["movieId", "tmdbId"]].copy()
+
+    links["movieId"] = pd.to_numeric(
+        links["movieId"], errors="coerce"
+    )
+
+    links["tmdbId"] = pd.to_numeric(
+        links["tmdbId"], errors="coerce"
+    )
+
+    links = links.dropna(subset=["movieId"])
+    links = links.drop_duplicates(subset=["movieId"])
+
+    catalogue = catalogue.merge(
+        links,
+        on="movieId",
+        how="left"
+    )
+
+except Exception as error:
+    catalogue["tmdbId"] = np.nan
+    st.warning(f"Could not load TMDB movie IDs: {error}")
 catalogue["rating_count"] = (
     catalogue["rating_count"].fillna(0)
 )
@@ -309,6 +335,7 @@ def recommend_personalized(user_id, n=10):
     return results
 
 
+
 def display_movie_cards(data, score_column=None):
 
     if data.empty:
@@ -330,26 +357,104 @@ def display_movie_cards(data, score_column=None):
 
         details = details.iloc[0]
 
+        # Fetch TMDB details
+        tmdb_info = None
+
+        tmdb_id = details.get("tmdbId", np.nan)
+
+        if pd.notna(tmdb_id) and TMDB_API_TOKEN:
+            tmdb_info = fetch_tmdb_movie(
+                int(tmdb_id),
+                TMDB_API_TOKEN
+            )
+
+        poster_url = get_movie_poster(tmdb_info)
+
         with st.container(border=True):
 
-            col1, col2 = st.columns([4, 1])
+            col1, col2, col3 = st.columns([1, 3, 1])
 
+            # Movie poster
             with col1:
+
+                if poster_url:
+                    st.image(
+                        poster_url,
+                        use_container_width=True
+                    )
+                else:
+                    st.write("🎬")
+                    st.caption("Poster unavailable")
+
+            # Movie information
+            with col2:
 
                 st.markdown(
                     f"**{details['title']}**"
                 )
 
-                st.caption(
-                    f"Genres: {details['genres']}"
-                )
+                if tmdb_info:
+
+                    release_date = tmdb_info.get(
+                        "release_date", ""
+                    )
+
+                    if release_date:
+                        st.caption(
+                            f"Release date: {release_date}"
+                        )
+
+                    runtime = tmdb_info.get("runtime")
+
+                    if runtime:
+                        st.caption(
+                            f"Runtime: {runtime} minutes"
+                        )
+
+                    tmdb_rating = tmdb_info.get(
+                        "vote_average"
+                    )
+
+                    if tmdb_rating is not None:
+                        st.caption(
+                            f"TMDB Rating: ⭐ {tmdb_rating:.1f}/10"
+                        )
+
+                    overview = tmdb_info.get("overview")
+
+                    if overview:
+                        st.write(overview)
+                    else:
+                        st.caption("Description unavailable.")
+
+                    tmdb_genres = tmdb_info.get("genres", [])
+
+                    if tmdb_genres:
+                        genre_names = ", ".join(
+                            genre["name"]
+                            for genre in tmdb_genres
+                        )
+
+                        st.caption(f"Genres: {genre_names}")
+
+                else:
+
+                    st.caption(
+                        f"Genres: {details['genres']}"
+                    )
+
+                    st.caption(
+                        "Additional TMDB information unavailable."
+                    )
 
                 st.caption(
-                    f"⭐ {details['average_rating']:.2f}/5 "
-                    f" | {int(details['rating_count'])} ratings"
+                    f"MovieLens Rating: "
+                    f"{details['average_rating']:.2f}/5 "
+                    f"| {int(details['rating_count'])} ratings"
                 )
 
-            with col2:
+            # Recommendation score
+            with col3:
 
                 if score_column and score_column in row.index:
 
@@ -358,14 +463,68 @@ def display_movie_cards(data, score_column=None):
                         f"{row[score_column]:.3f}"
                     )
 
-TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/w500/"
 
-def get_movie_poster(tmdb_id):
 
-    if pd.isna(tmdb_id):
+# ==========================================
+# TMDB API INTEGRATION
+# ==========================================
+
+# Read the API token from Streamlit Cloud Secrets
+try:
+    TMDB_API_TOKEN = st.secrets["TMDB_API_TOKEN"]
+except Exception:
+    TMDB_API_TOKEN = ""
+
+
+# Fetch movie information from TMDB
+@st.cache_data(ttl=86400, show_spinner=False)
+def fetch_tmdb_movie(tmdb_id, api_token):
+
+    if not api_token or pd.isna(tmdb_id):
         return None
 
-    return f"https://image.tmdb.org/t/p/w500/{tmdb_id}"
+    url = f"https://api.themoviedb.org/3/movie/{int(tmdb_id)}"
+
+    headers = {
+        "Authorization": f"Bearer {api_token}",
+        "accept": "application/json"
+    }
+
+    try:
+        response = requests.get(
+            url,
+            headers=headers,
+            params={"language": "en-US"},
+            timeout=10
+        )
+
+        if response.status_code == 404:
+            return None
+
+        response.raise_for_status()
+
+        return response.json()
+
+    except requests.RequestException:
+        return None
+
+
+# Generate the actual poster image URL
+def get_movie_poster(movie_details):
+
+    if not movie_details:
+        return None
+
+    poster_path = movie_details.get("poster_path")
+
+    if not poster_path:
+        return None
+
+    return (
+        "https://image.tmdb.org/t/p/w500"
+        f"{poster_path}"
+    )
+
 
 # ==========================================
 # 6. SIDEBAR NAVIGATION
