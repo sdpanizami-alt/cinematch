@@ -18,56 +18,177 @@ st.set_page_config(
 )
 
 
+
 # ==========================================
-# 2. CUSTOM CSS
+# 2. CUSTOM CSS - IVORY & DEEP NAVY
 # ==========================================
 
 st.markdown("""
 <style>
 
+/* Main application background */
 .stApp {
-    background-color: #101014;
-    color: #F5F5F5;
+    background-color: #F5F1E8;
+    color: #26354B;
 }
 
+/* Main content */
+[data-testid="stAppViewContainer"] {
+    background-color: #F5F1E8;
+}
+
+[data-testid="stMain"] {
+    background-color: #F5F1E8;
+}
+
+/* Header */
+[data-testid="stHeader"] {
+    background-color: rgba(245, 241, 232, 0.95);
+}
+
+/* Sidebar */
 [data-testid="stSidebar"] {
-    background-color: #19191F;
+    background-color: #EAE5DA;
+    border-right: 1px solid #D8D1C4;
 }
 
+[data-testid="stSidebar"] * {
+    color: #243650;
+}
+
+/* Headings */
 h1, h2, h3 {
-    color: #F5C76A !important;
+    color: #172B4D !important;
+    font-weight: 700 !important;
 }
 
-.movie-card {
-    background-color: #1D1D25;
-    border: 1px solid #34343E;
-    border-radius: 12px;
-    padding: 18px;
-    margin-bottom: 12px;
+h1 {
+    letter-spacing: -1px;
 }
 
+/* General text */
+.stMarkdown p,
+.stMarkdown li {
+    color: #46546A;
+}
+
+/* Movie cards and bordered containers */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #FFFEFA;
+    border: 1px solid #E2DDD2;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(23, 43, 77, 0.05);
+}
+
+/* Movie titles */
 .movie-title {
-    font-size: 17px;
-    font-weight: bold;
-    color: #FFFFFF;
+    color: #172B4D;
+    font-size: 18px;
+    font-weight: 700;
 }
 
+/* Movie information */
 .movie-info {
-    color: #AAAAAA;
+    color: #69778A;
     font-size: 13px;
 }
 
+/* Buttons */
 .stButton > button {
-    background-color: #D6A84F;
-    color: #111111;
-    border-radius: 8px;
-    border: none;
-    font-weight: bold;
+    background-color: #1D3557;
+    color: #FFFFFF !important;
+    border: 1px solid #1D3557;
+    border-radius: 9px;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+    transition: all 0.2s ease;
 }
 
 .stButton > button:hover {
-    background-color: #F5C76A;
-    color: #111111;
+    background-color: #294B78;
+    border-color: #294B78;
+    color: #FFFFFF !important;
+}
+
+/* Input fields */
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea {
+    background-color: #FFFEFA;
+    color: #243650;
+    border: 1px solid #D8D1C4;
+    border-radius: 8px;
+}
+
+/* Select boxes */
+[data-baseweb="select"] > div {
+    background-color: #FFFEFA;
+    border-color: #D8D1C4;
+    color: #243650;
+    border-radius: 8px;
+}
+
+/* Labels */
+.stSelectbox label,
+.stSlider label,
+.stNumberInput label,
+.stTextInput label {
+    color: #34445C !important;
+    font-weight: 600;
+}
+
+/* Metrics */
+[data-testid="stMetric"] {
+    background-color: #FFFEFA;
+    border: 1px solid #E2DDD2;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #68778C !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #172B4D !important;
+}
+
+/* Dataframes */
+[data-testid="stDataFrame"] {
+    border: 1px solid #E2DDD2;
+    border-radius: 10px;
+}
+
+/* Alerts */
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+/* Captions */
+.stCaption,
+[data-testid="stCaptionContainer"] {
+    color: #788396;
+}
+
+/* Dividers */
+hr {
+    border-color: #DED8CC;
+}
+
+/* Links */
+a {
+    color: #315D91 !important;
+}
+
+/* Sidebar navigation */
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    color: #243650;
+    font-weight: 500;
+}
+
+/* Slider accent */
+.stSlider [data-baseweb="slider"] div {
+    color: #1D3557;
 }
 
 </style>
