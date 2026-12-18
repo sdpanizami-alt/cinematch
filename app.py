@@ -358,6 +358,14 @@ def display_movie_cards(data, score_column=None):
                         f"{row[score_column]:.3f}"
                     )
 
+TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/w500/"
+
+def get_movie_poster(tmdb_id):
+
+    if pd.isna(tmdb_id):
+        return None
+
+    return f"https://image.tmdb.org/t/p/w500/{tmdb_id}"
 
 # ==========================================
 # 6. SIDEBAR NAVIGATION
